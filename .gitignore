@@ -1,0 +1,12 @@
+gfx/
+*.o
+*.lst
+*.map
+__pycache__/
+src/SpudArena.smc
+legacy/v0.1/SpudArena.smc
+tools/test_harness/run
+tools/test_harness/shots/
+tools/test_harness/bot_script_*.txt
+*.pcm
+*.rgb

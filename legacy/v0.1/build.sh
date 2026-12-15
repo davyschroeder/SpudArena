@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+cd "$(dirname "$0")"
+CC65=${CC65:-$(dirname "$(command -v ca65)")}
+python3 gen.py
+python3 spcgen.py
+$CC65/ca65 --cpu 65816 -o main.o main.s -l main.lst
+$CC65/ld65 -C lorom.cfg -o SpudArena.smc main.o -m main.map
+python3 - <<'EOF'
+d = bytearray(open('SpudArena.smc', 'rb').read())
+d[0x7FDC:0x7FE0] = b'\xff\xff\x00\x00'
+s = sum(d) & 0xFFFF
+d[0x7FDC] = (s ^ 0xFFFF) & 255; d[0x7FDD] = (s ^ 0xFFFF) >> 8
+d[0x7FDE] = s & 255; d[0x7FDF] = s >> 8
+open('SpudArena.smc', 'wb').write(d)
+print('ROM', len(d), 'bytes, checksum %04X' % s)
+EOF
