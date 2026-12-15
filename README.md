@@ -6,7 +6,7 @@ in a shop on weapons and items, and your weapons fire on their own.
 
 - 65816 assembly (ca65/ld65), LoROM FastROM, 512 KB
 - 1 or 2 players (co-op with separate builds, shops and revives)
-- 15 weapons, 40 items, 14 horrors, 6 elites (Danger 2+), the Rot King on wave 20
+- 15 weapons, 40 items, 16 kinds of horrors (incl. the exploder and the splitter), 6 elites (Danger 2+), the Rot King on wave 20
 - Danger levels 0–5, challenges, endless mode after wave 20
 - Wave events: blood rain, blood moon, haunting, swarm, darkness (HDMA light circles), red night, powder keg
 - Run saved between waves (SRAM) – dead is dead
