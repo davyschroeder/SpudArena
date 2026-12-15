@@ -21,19 +21,26 @@ at [davyschroeder.nl](https://davyschroeder.nl).
 | Folder | Contents |
 |---|---|
 | `rom/` | `SpudArena.smc` – the latest build (header checksum `9996`) |
-| `src/` | Build pipeline of the current version: data generators, memory map, build script |
+| `src/` | Full source of the current version: game code, data generators, memory map, build script |
 | `src/art/` | Concept-art converter (`convert.py`) and the bestiary concept art it reads |
 | `src/music/` | Tools that turned the mp3/m4a tracks into SNES tracker data (`suno_songs.json`) |
 | `tools/test_harness/` | Headless emulator harness (libretro snes9x core) and the bots that play-test the game |
+| `tools/recovery/` | Disassembler and naming tools used to recover `main.s` from the ROM |
 | `legacy/v0.1/` | The very first version of the game (128 KB ROM), complete and buildable |
 | `media/` | Screenshots, sprite sheets and SNES recordings of the arena music |
 
-### ⚠️ Missing: the current game code
-The game logic of the current version (`src/main.s`, ~12,500 lines of 65816 assembly) was lost when the
-development environment was replaced, so **`src/` cannot rebuild the current ROM by itself**.
-Everything else in `src/` is current: the generators produce exactly the graphics that are in
-`rom/SpudArena.smc` (verified byte for byte). `legacy/v0.1/` does contain a complete, buildable
-(but much older) version of the game.
+### Recovered game code
+The original `main.s` was lost when the development environment was replaced. The files
+`src/main.s`, `data.s`, `hw.inc`, `ram.inc` and `consts.inc` were **rebuilt from `rom/SpudArena.smc`**:
+- A tracing 65816 disassembler follows the M/X flags and the jump tables to separate code from data.
+- Names, comments and constants come from surviving fragments of the old source, aligned against the
+  disassembly. That covers about 630 routines and tables, 410 local labels, 300 RAM variables and
+  435 text strings.
+- Where no fragment survived, the labels are generic (`S_xxxx` routine, `D_xxxx` data, `@Lxxxx` local,
+  `V_xxxx` RAM).
+
+`sh src/build.sh` rebuilds a ROM that is **byte-identical** to `rom/SpudArena.smc`. The recovery tools
+are in `tools/recovery/`.
 
 ## Generators (`src/`)
 - `gen.py` – sprites, font, palettes, shop icons, sprite sheets, enemy/elite tile tables
@@ -45,6 +52,7 @@ Everything else in `src/` is current: the generators produce exactly the graphic
   6-channel tracker format, sound effects, 21 songs
 - `lorom.cfg` – ld65 memory map (16 × 32 KB banks)
 - `build.sh` – generators → ca65 → ld65 → SNES checksum
+- `main.s` (+ `data.s`, `*.inc`) – the game itself
 
 Requirements: Python 3 with numpy, scipy and Pillow; [cc65](https://cc65.github.io) (ca65/ld65);
 ffmpeg for the music tools.
@@ -67,5 +75,6 @@ The bots in `bots/` play solo and co-op runs and take screenshots; they read RAM
 ## Nederlands
 Spud Arena is een zelfgemaakte SNES-game (Brotato-achtig, met horror). De nieuwste speelbare versie staat
 in `rom/SpudArena.smc`. De generators, muziekdriver, muziektranscriptie en testtools in deze repo zijn
-actueel; alleen de spelcode `main.s` van de huidige versie ontbreekt (verloren gegaan met de oude
-werkomgeving). De allereerste, complete versie staat in `legacy/v0.1/`.
+actueel. De spelcode (`main.s`) is na verlies uit de ROM teruggehaald, met de namen en commentaar die
+bewaard waren gebleven; `src/build.sh` bouwt een ROM die byte voor byte gelijk is aan
+`rom/SpudArena.smc`. De allereerste versie staat in `legacy/v0.1/`.
